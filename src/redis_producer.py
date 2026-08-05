@@ -1,6 +1,10 @@
+import redis
+import json
 import psycopg2
 import time
 import random
+
+r = redis.Redis(host='localhost', port=6379, decode_responses=True)
 
 conn =  psycopg2.connect(   
     dbname = "racing_telemetry", user = "postgres", password = "01932", host = "localhost", port = "5432"
@@ -19,9 +23,9 @@ lap_start_time = time.time()
 lap_duration_target = random.uniform(85, 95)  # ~90s ± 5
 lap_number = 1
 
-for i in range (5):
+for i in range (1000):
 
-    speed += random.uniform(-5, 8)
+    speed += random.uniform(-35, 28)
     speed = max(0, min(speed, 260))
     rpm = random.randint(1000, 9000)
     gear = random.randint(1, 6)
@@ -52,17 +56,29 @@ for i in range (5):
         lap_start_time = time.time()
         lap_duration_target = random.uniform(85, 95)
 
-    cur.execute(
-    "INSERT INTO telemetry (session_id, speed_kmh, rpm, gear, gas, brake, clutch, steer_angle,fuel, tyre_temp_fl,tyre_temp_fr,tyre_temp_rl,tyre_temp_rr, brake_temp_fl, brake_temp_fr,brake_temp_rl, brake_temp_rr) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-    (session_id, speed, rpm, gear, gas, brake, clutch, steer_angle, 100, tyre_temp_fl, tyre_temp_fr, tyre_temp_rl, tyre_temp_rr, brake_temp_fl, brake_temp_fr, brake_temp_rl, brake_temp_rr)
-)
-    conn.commit()
+    telemetry_data= {
+        "type": "telemetry",
+        "session_id": session_id,
+        "speed_kmh": speed,
+        "rpm": rpm,
+        "gear": gear,
+        "gas": gas,
+        "brake": brake,
+        "clutch": clutch,
+        "steer_angle": steer_angle,
+        "fuel": 100,
+        "tyre_temp_fl": tyre_temp_fl,
+        "tyre_temp_fr": tyre_temp_fr,
+        "tyre_temp_rl": tyre_temp_rl,
+        "tyre_temp_rr": tyre_temp_rr,
+        "brake_temp_fl": brake_temp_fl,
+        "brake_temp_fr": brake_temp_fr,
+        "brake_temp_rl": brake_temp_rl,
+        "brake_temp_rr": brake_temp_rr
+            
+        }
 
+    r.publish('telemetry',json.dumps(telemetry_data))
     time.sleep(0.1)
-
-
-cur.execute("SELECT * FROM telemetry")
-all_rows= cur.fetchall()
-print (all_rows)
 cur.close()
 conn.close()
