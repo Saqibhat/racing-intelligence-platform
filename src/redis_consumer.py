@@ -2,14 +2,17 @@ import json
 from collections import deque
 import redis
 import psycopg2
+import os
 
+REDIS_HOST = os.environ.get("REDIS_HOST", "localhost")
+DB_HOST = os.environ.get("DB_HOST", "localhost")
 
-r = redis.Redis(host='127.0.0.1', port=6379, decode_responses=True)
+r = redis.Redis(host=REDIS_HOST, port=6379, decode_responses=True)
 pubsub = r.pubsub()
 pubsub.subscribe('telemetry')
 
 conn = psycopg2.connect(
-    dbname="racing_telemetry", user="postgres", password="01932", host="localhost", port="5432"
+    dbname="racing_telemetry", user="postgres", password="01932", host=DB_HOST, port="5432"
 )
 cur = conn.cursor()
 

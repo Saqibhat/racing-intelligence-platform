@@ -1,0 +1,41 @@
+services:
+  timescaledb:
+    image: timescale/timescaledb:2.29.0-pg16
+    container_name: racing_timescaledb
+    environment:
+      POSTGRES_DB: racing_telemetry
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "01932"
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+      - ./sql/init_schema.sql:/docker-entrypoint-initdb.d/init_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: racing_redis
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    container_name: racing_api
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DB_HOST: timescaledb
+      REDIS_HOST: redis
+    ports:
+      - "8000:8000"
+
+volumes:
+  timescaledb_data:

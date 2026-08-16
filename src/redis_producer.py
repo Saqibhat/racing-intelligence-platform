@@ -3,11 +3,15 @@ import json
 import psycopg2
 import time
 import random
+import os
 
-r = redis.Redis(host='localhost', port=6379, decode_responses=True)
+REDIS_HOST = os.environ.get("REDIS_HOST", "localhost")
+DB_HOST = os.environ.get("DB_HOST", "localhost")
+
+r = redis.Redis(host=REDIS_HOST, port=6379, decode_responses=True)
 
 conn =  psycopg2.connect(   
-    dbname = "racing_telemetry", user = "postgres", password = "01932", host = "localhost", port = "5432"
+    dbname = "racing_telemetry", user = "postgres", password = "01932", host = DB_HOST, port = "5432"
 )
 cur = conn.cursor()
 
@@ -23,7 +27,7 @@ lap_start_time = time.time()
 lap_duration_target = random.uniform(85, 95)  # ~90s ± 5
 lap_number = 1
 
-for i in range (1000):
+for i in range (2500):
 
     speed += random.uniform(-35, 28)
     speed = max(0, min(speed, 260))
