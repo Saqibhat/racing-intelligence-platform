@@ -1,3 +1,6 @@
+﻿import os
+from dotenv import load_dotenv
+load_dotenv()
 import redis
 import json
 import psycopg2
@@ -11,7 +14,7 @@ DB_HOST = os.environ.get("DB_HOST", "localhost")
 r = redis.Redis(host=REDIS_HOST, port=6379, decode_responses=True)
 
 conn =  psycopg2.connect(   
-    dbname = "racing_telemetry", user = "postgres", password = "01932", host = DB_HOST, port = "5432"
+    dbname = "racing_telemetry", user = "postgres", password = os.environ["POSTGRES_PASSWORD"], host = DB_HOST, port = "5432"
 )
 cur = conn.cursor()
 
@@ -24,7 +27,7 @@ conn.commit()
 
 speed= 0
 lap_start_time = time.time()
-lap_duration_target = random.uniform(85, 95)  # ~90s ± 5
+lap_duration_target = random.uniform(85, 95)  # ~90s Â± 5
 lap_number = 1
 
 for i in range (2500):

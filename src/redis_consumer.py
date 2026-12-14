@@ -1,3 +1,6 @@
+﻿import os
+from dotenv import load_dotenv
+load_dotenv()
 import json
 from collections import deque
 import redis
@@ -12,7 +15,7 @@ pubsub = r.pubsub()
 pubsub.subscribe('telemetry')
 
 conn = psycopg2.connect(
-    dbname="racing_telemetry", user="postgres", password="01932", host=DB_HOST, port="5432"
+    dbname="racing_telemetry", user="postgres", password=os.environ["POSTGRES_PASSWORD"], host=DB_HOST, port="5432"
 )
 cur = conn.cursor()
 
@@ -65,4 +68,5 @@ for message in pubsub.listen():
     speed_window.append(data['speed_kmh'])
     rolling_avg = sum(speed_window) / len(speed_window)
     print(f"Inserted telemetry for session {data['session_id']}, speed {data['speed_kmh']:.1f}, rolling_avg {rolling_avg:.1f}")
+
 

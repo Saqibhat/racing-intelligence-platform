@@ -1,3 +1,6 @@
+﻿import os
+from dotenv import load_dotenv
+load_dotenv()
 from fastapi import FastAPI
 import psycopg2
 import os
@@ -9,7 +12,7 @@ conn = psycopg2.connect(
     host=DB_HOST,
      database="racing_telemetry",
     user="postgres",
-    password="01932"
+    password=os.environ["POSTGRES_PASSWORD"]
 )
 cur = conn.cursor()
 
